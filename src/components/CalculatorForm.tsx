@@ -29,14 +29,14 @@ export function CalculatorForm({ values, onChange }: CalculatorFormProps) {
 
   return (
     <form
-      className="space-y-8"
+      className="min-w-0 space-y-8"
       onSubmit={(e) => e.preventDefault()}
     >
-      <fieldset className="space-y-4">
+      <fieldset className="min-w-0 space-y-4">
         <legend className="text-xs font-semibold uppercase tracking-wider text-muted mb-3">
           Imóvel
         </legend>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
           <Field
             label="Preço atual do imóvel"
             prefix="R$"
@@ -58,11 +58,11 @@ export function CalculatorForm({ values, onChange }: CalculatorFormProps) {
         </div>
       </fieldset>
 
-      <fieldset className="space-y-4">
+      <fieldset className="min-w-0 space-y-4">
         <legend className="text-xs font-semibold uppercase tracking-wider text-muted mb-3">
           Renda e aportes
         </legend>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
           <Field
             label="Salário inicial"
             prefix="R$"
@@ -174,7 +174,7 @@ export function CalculatorForm({ values, onChange }: CalculatorFormProps) {
         </div>
       </fieldset>
 
-      <fieldset className="space-y-4">
+      <fieldset className="min-w-0 space-y-4">
         <legend className="text-xs font-semibold uppercase tracking-wider text-muted mb-3">
           Financiamento
         </legend>
@@ -197,7 +197,7 @@ export function CalculatorForm({ values, onChange }: CalculatorFormProps) {
             </ToggleButton>
           </div>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
           <Field
             label="Prazo"
             suffix="meses"
@@ -324,13 +324,13 @@ function Field({
       : ''
 
   return (
-    <label className="flex flex-col gap-1.5">
+    <label className="flex min-w-0 flex-col gap-1.5">
       <span className="flex items-center gap-1.5 text-sm font-medium text-ink">
         {label}
         {warning && <WarningTooltip message={warning} />}
       </span>
       {hint && <span className="text-xs text-muted -mt-0.5">{hint}</span>}
-      <div className="relative flex items-center">
+      <div className="relative flex min-w-0 items-center">
         {prefix && (
           <span className="absolute left-3 text-sm text-muted pointer-events-none">
             {prefix}
@@ -351,7 +351,7 @@ function Field({
               e.currentTarget.blur()
             }
           }}
-          className={`w-full rounded-lg border bg-panel px-3 py-2.5 text-sm text-ink outline-none transition focus:ring-2 ${
+          className={`min-w-0 w-full rounded-lg border bg-panel px-3 py-2.5 text-sm text-ink outline-none transition focus:ring-2 ${
             warning
               ? 'border-warning/40 focus:border-warning/50 focus:ring-warning/10'
               : 'border-line focus:border-accent focus:ring-accent/10'

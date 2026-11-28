@@ -54,8 +54,10 @@ export function Results({
     ? selectedSnapshot.canAfford && !selectedSnapshot.canBuyCash
     : mainAffordable && result.purchaseMode !== 'cash'
 
+  const projection = visibleProjection(result)
+
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       {exploring ? (
         <YearScenario
           snapshot={selectedSnapshot}
@@ -74,16 +76,75 @@ export function Results({
         />
       )}
 
-      <div>
-        <div className="flex items-baseline justify-between gap-3 mb-3">
+      <div className="min-w-0">
+        <div className="mb-3 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
           <h3 className="text-sm font-semibold text-ink">
             Projeção ano a ano
           </h3>
-          <span className="text-xs text-muted text-right">
-            Até o ano 10 · clique para explorar
+          <span className="text-xs text-muted sm:text-right">
+            Até o ano 10 · toque para explorar
           </span>
         </div>
-        <div className="overflow-x-auto rounded-xl border border-line bg-panel">
+
+        {/* Mobile: cards empilhados (sem scroll horizontal) */}
+        <div className="space-y-2 md:hidden">
+          {projection.map((row) => {
+            const isSelected = selectedYear === row.year
+            const isOptimal =
+              !exploring &&
+              mainAffordable &&
+              result.monthsToAfford !== null &&
+              Math.ceil(result.monthsToAfford / 12) === row.year
+
+            return (
+              <button
+                key={row.year}
+                type="button"
+                onClick={() => setSelectedYear(row.year)}
+                className={`w-full rounded-xl border px-4 py-3 text-left transition ${
+                  isSelected
+                    ? 'border-accent/30 bg-accent-soft'
+                    : row.canBuyCash
+                      ? 'border-cash/20 bg-cash-soft/50'
+                      : row.canAfford || isOptimal
+                        ? 'border-success/20 bg-success-soft/40'
+                        : 'border-line bg-panel'
+                }`}
+              >
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <span className="text-sm font-semibold text-ink">
+                    {row.year === 0 ? 'Hoje' : `Ano ${row.year}`}
+                  </span>
+                  <StatusBadge
+                    canBuyCash={row.canBuyCash}
+                    canAfford={row.canAfford}
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+                  <span className="text-muted">Preço</span>
+                  <span className="text-right text-ink">
+                    {formatBRL(row.propertyPrice)}
+                  </span>
+                  <span className="text-muted">Patrimônio</span>
+                  <span className="text-right text-ink">
+                    {formatBRL(row.totalWealth)}
+                  </span>
+                  <span className="text-muted">Entrada req.</span>
+                  <span className="text-right text-ink">
+                    {formatBRL(
+                      row.canBuyCash
+                        ? row.propertyPrice
+                        : row.minimumDownPayment,
+                    )}
+                  </span>
+                </div>
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Desktop/tablet: tabela com scroll interno isolado */}
+        <div className="hidden max-w-full overflow-x-auto rounded-xl border border-line bg-panel md:block">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs uppercase tracking-wider text-muted">
@@ -97,7 +158,7 @@ export function Results({
               </tr>
             </thead>
             <tbody>
-              {visibleProjection(result).map((row) => {
+              {projection.map((row) => {
                 const isSelected = selectedYear === row.year
                 const isOptimal =
                   !exploring &&
@@ -128,22 +189,22 @@ export function Results({
                             : 'hover:bg-danger-soft/40'
                     } ${isOptimal && !isSelected ? 'bg-success-soft/55' : ''}`}
                   >
-                    <td className="px-4 py-2.5 text-ink font-medium">
+                    <td className="px-4 py-2.5 text-ink font-medium whitespace-nowrap">
                       {row.year === 0 ? 'Hoje' : `Ano ${row.year}`}
                     </td>
-                    <td className="px-4 py-2.5 text-muted">
+                    <td className="px-4 py-2.5 text-muted whitespace-nowrap">
                       {formatBRL(row.propertyPrice)}
                     </td>
-                    <td className="px-4 py-2.5 text-muted">
+                    <td className="px-4 py-2.5 text-muted whitespace-nowrap">
                       {formatBRL(row.investments)}
                     </td>
-                    <td className="px-4 py-2.5 text-muted">
+                    <td className="px-4 py-2.5 text-muted whitespace-nowrap">
                       {formatBRL(row.fgts)}
                     </td>
-                    <td className="px-4 py-2.5 text-ink">
+                    <td className="px-4 py-2.5 text-ink whitespace-nowrap">
                       {formatBRL(row.totalWealth)}
                     </td>
-                    <td className="px-4 py-2.5 text-muted">
+                    <td className="px-4 py-2.5 text-muted whitespace-nowrap">
                       {formatBRL(
                         row.canBuyCash
                           ? row.propertyPrice
@@ -181,18 +242,18 @@ function FinancingOverview({
   financing: FinancingParams
 }) {
   return (
-    <div className="mt-4 rounded-xl border border-line bg-panel px-5 py-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+    <div className="mt-4 min-w-0 rounded-xl border border-line bg-panel px-4 py-4 sm:px-5">
+      <div className="mb-3 flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-2">
         <h3 className="text-sm font-semibold text-ink">
           Resumo do financiamento
         </h3>
-        <span className="text-xs text-muted">
+        <span className="text-xs text-muted break-words">
           {financing.type.toUpperCase()} · {financing.term} meses ·{' '}
           {formatPercent(financing.rate)} a.a.
         </span>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         <CompactStat
           label="1ª parcela"
           value={formatBRL(summary.firstInstallment)}
@@ -288,7 +349,7 @@ function MainResult({
   return (
     <>
       <div
-        className={`rounded-2xl border px-6 py-7 ${
+        className={`rounded-2xl border px-4 py-6 sm:px-6 sm:py-7 ${
           affordable
             ? isCash
               ? 'border-cash/20 bg-cash-soft'
@@ -318,11 +379,11 @@ function MainResult({
                 </>
               )}
             </h2>
-            <p className="mt-2 text-sm text-muted max-w-xl">
+            <p className="mt-2 text-sm text-muted max-w-none md:max-w-xl">
               {isCash
                 ? 'Tempo mínimo estimado para o patrimônio disponível cobrir o preço integral do imóvel.'
                 : `Tempo mínimo estimado com o patrimônio cobrindo a entrada e a prestação dentro de ${(MAX_INCOME_RATIO * 100).toFixed(0)}% da renda.`}{' '}
-              Clique em um ano na tabela para simular esperar mais.
+              Toque em um ano na projeção para simular esperar mais.
             </p>
           </>
         ) : (
@@ -330,10 +391,10 @@ function MainResult({
             <h2 className="text-2xl sm:text-3xl font-semibold text-ink tracking-tight">
               Não foi possível comprar em até {result.maxYearsSimulated} anos
             </h2>
-            <p className="mt-2 text-sm text-muted max-w-xl">
+            <p className="mt-2 text-sm text-muted max-w-none md:max-w-xl">
               Ajuste aportes, patrimônio prévio, salário ou o preço do imóvel —
-              ou explore os anos na tabela para ver quanto de patrimônio prévio
-              tornaria cada cenário viável.
+              ou explore os anos na projeção para ver quanto de patrimônio
+              prévio tornaria cada cenário viável.
             </p>
           </>
         )}
@@ -390,7 +451,7 @@ function YearScenario({
   return (
     <>
       <div
-        className={`rounded-2xl border px-6 py-7 ${
+        className={`rounded-2xl border px-4 py-6 sm:px-6 sm:py-7 ${
           snapshot.canBuyCash
             ? 'border-cash/20 bg-cash-soft'
             : snapshot.canAfford
@@ -425,7 +486,7 @@ function YearScenario({
             </>
           )}
         </h2>
-        <p className="mt-2 text-sm text-muted max-w-xl">
+        <p className="mt-2 text-sm text-muted max-w-none md:max-w-xl">
           {buildYearHint(snapshot, minimumMonths)}
         </p>
       </div>
@@ -596,8 +657,8 @@ function DownPaymentSlider({
   }
 
   return (
-    <div className="rounded-xl border border-line bg-panel px-5 py-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+    <div className="min-w-0 rounded-xl border border-line bg-panel px-4 py-4 sm:px-5">
+      <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
         <p className="text-sm font-medium text-ink">Entrada escolhida</p>
         <p className="text-lg font-semibold text-ink tracking-tight">
           {formatBRL(clamped)}
@@ -697,7 +758,7 @@ function ScenarioMetrics({
 
   return (
     <>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
         <Metric
           label={isCash ? 'Valor à vista' : adjustable ? 'Entrada' : 'Entrada necessária'}
           value={formatBRL(downPayment)}
@@ -731,7 +792,7 @@ function ScenarioMetrics({
       </div>
 
       <div
-        className={`grid gap-3 sm:grid-cols-2 ${
+        className={`grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 ${
           showAvailableWealth ? 'lg:grid-cols-5' : 'lg:grid-cols-4'
         }`}
       >
@@ -786,19 +847,21 @@ function Metric({
 }) {
   return (
     <div
-      className={`rounded-xl border border-line bg-panel ${
-        compact ? 'px-4 py-3' : 'px-5 py-4'
+      className={`min-w-0 rounded-xl border border-line bg-panel ${
+        compact ? 'px-4 py-3' : 'px-4 py-4 sm:px-5'
       }`}
     >
       <p className="text-xs text-muted mb-1">{label}</p>
       <p
-        className={`font-semibold text-ink tracking-tight ${
+        className={`break-words font-semibold text-ink tracking-tight ${
           compact ? 'text-lg' : 'text-xl'
         }`}
       >
         {value}
       </p>
-      {hint && <p className="mt-1 text-xs text-muted leading-snug">{hint}</p>}
+      {hint && (
+        <p className="mt-1 text-xs text-muted leading-snug break-words">{hint}</p>
+      )}
     </div>
   )
 }

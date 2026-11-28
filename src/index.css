@@ -46,6 +46,7 @@ html {
   background: var(--color-surface);
   color: var(--color-ink);
   color-scheme: light;
+  overflow-x: hidden;
 }
 
 html.dark {
@@ -57,10 +58,12 @@ body {
   min-height: 100svh;
   background: var(--color-surface);
   color: var(--color-ink);
+  overflow-x: hidden;
 }
 
 #root {
   min-height: 100svh;
+  overflow-x: hidden;
 }
 
 input[type='number']::-webkit-inner-spin-button,
